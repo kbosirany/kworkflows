@@ -1,4 +1,4 @@
-# kworkflows (development version)
+# kworkflows 1.0.0
 
 - Reusable workflows `r-check`, `r-coverage` and `r-pkgdown`, from the
   templates of kpkg.r 0.2.0 (#1). `r-pkgdown` runs `dev/build_site.R` when
