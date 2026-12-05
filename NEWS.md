@@ -1,4 +1,4 @@
-# kworkflows (development version)
+# kworkflows 1.1.0
 
 - `r-check` no longer tests R devel by default: the input `r` defaults to
   `'["oldrel-1"]'`. Add it back with `r: '["devel", "oldrel-1"]'` (#6).
