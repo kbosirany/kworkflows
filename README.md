@@ -37,8 +37,9 @@ jobs:
 
 `r-check` takes two lists, as JSON arrays: `os`, the systems tested with R
 release (default macOS, Windows, Ubuntu), and `r`, the other versions of R
-tested on Ubuntu (default devel and oldrel-1). An empty list skips its
-jobs. For example, Linux and Windows only:
+tested on Ubuntu (default oldrel-1; add R devel with
+`r: '["devel", "oldrel-1"]'`). An empty list skips its jobs. For example,
+Linux and Windows only:
 
 ```yaml
 jobs:
