@@ -7,7 +7,7 @@ GitLab CI/CD components of
 
 | Workflow           | Job                       | Secrets / permissions     |
 |--------------------|---------------------------|---------------------------|
-| `r-check.yaml`     | R CMD check, 5 systems    | none                      |
+| `r-check.yaml`     | R CMD check, 5 jobs       | none                      |
 | `r-coverage.yaml`  | covr, upload to Codecov   | `secrets: inherit`        |
 | `r-pkgdown.yaml`   | pkgdown site on gh-pages  | `contents: write`         |
 | `r-image.yaml`     | image of the package      | `packages: write`         |
@@ -33,6 +33,20 @@ permissions: read-all
 jobs:
   check:
     uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.0.0
+```
+
+`r-check` takes two lists, as JSON arrays: `os`, the systems tested with R
+release (default macOS, Windows, Ubuntu), and `r`, the other versions of R
+tested on Ubuntu (default devel and oldrel-1). An empty list skips its
+jobs. For example, Linux and Windows only:
+
+```yaml
+jobs:
+  check:
+    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.0.0
+    with:
+      os: '["ubuntu-latest", "windows-latest"]'
+      r: '[]'
 ```
 
 `.github/workflows/test-coverage.yaml`:
@@ -82,8 +96,10 @@ jobs:
 `r-image` builds the image of the `Dockerfile` of the package and pushes it
 to `ghcr.io/<owner>/<repo>:<branch>`, with the cache of its layers in
 `ghcr.io/<owner>/<repo>/cache`. Its output `image` goes to the input
-`image` of the other workflows: the job runs in the image (for `r-check`,
-only Ubuntu with R release).
+`image` of the other workflows: the job runs in the image. For `r-check`,
+only Ubuntu with R release does, in the job `ubuntu-latest (image)`: an
+image holds one version of R, on Linux. The other systems and versions of
+R stay on the runners, to check that the package works elsewhere.
 
 | Branch                                     | Image                     |
 |--------------------------------------------|---------------------------|

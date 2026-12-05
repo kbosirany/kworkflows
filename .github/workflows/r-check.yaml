@@ -6,45 +6,57 @@
 #     check:
 #       uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@<tag>
 #
+# Two lists, two jobs:
+# - `os`: the systems, each with R release;
+# - `r`: the other versions of R, on Ubuntu.
+# The defaults give the 5 jobs of the r-lib/actions examples. An empty list
+# (`'[]'`) skips its job.
+#
 # With `image` (see r-image), Ubuntu with R release runs in the image of the
-# package; the other systems and versions of R stay on the runners.
+# package, job `ubuntu-latest (image)`; the other jobs stay on the runners.
 #
 # No permissions at the workflow level: the caller sets them (a called
 # workflow cannot ask for more than its caller grants).
 on:
   workflow_call:
     inputs:
+      os:
+        type: string
+        default: '["macos-latest", "windows-latest", "ubuntu-latest"]'
+        description: Systems tested with R release, as a JSON array.
+      r:
+        type: string
+        default: '["devel", "oldrel-1"]'
+        description: Other versions of R tested on Ubuntu, as a JSON array.
       image:
         type: string
         default: ""
         description: >-
-          Image of the job (output of r-image). Empty: the runner, with R
-          set up by r-lib/actions.
+          Image of the Ubuntu job with R release (output of r-image). Empty:
+          the runner, with R set up by r-lib/actions.
 
 name: r-check
 
 jobs:
-  R-CMD-check:
-    runs-on: ${{ matrix.config.os }}
+  # Each system with R release
+  os:
+    if: inputs.os != '[]'
+    runs-on: ${{ matrix.os }}
 
-    name: ${{ matrix.config.os }} (${{ matrix.config.r }})
+    name: >-
+      ${{ matrix.os }}
+      (${{ matrix.os == 'ubuntu-latest' && inputs.image != ''
+           && 'image' || 'release' }})
 
     strategy:
       fail-fast: false
       matrix:
-        config:
-          - {os: macos-latest,   r: 'release'}
-          - {os: windows-latest, r: 'release'}
-          - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
-          - {os: ubuntu-latest,  r: 'release'}
-          - {os: ubuntu-latest,  r: 'oldrel-1'}
+        os: ${{ fromJSON(inputs.os) }}
 
-    # The image only for Ubuntu with R release (an empty image runs the job
-    # on the runner). The credentials read ghcr.io
+    # The image only for Ubuntu (an empty image runs the job on the
+    # runner). The credentials read ghcr.io
     container:
-      image: >-
-        ${{ matrix.config.os == 'ubuntu-latest'
-            && matrix.config.r == 'release' && inputs.image || '' }}
+      image: ${{ matrix.os == 'ubuntu-latest' && inputs.image || '' }}
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -58,17 +70,50 @@ jobs:
 
       # R and pandoc: in the image, else set up on the runner
       - uses: r-lib/actions/setup-pandoc@v2
-        if: >-
-          !(matrix.config.os == 'ubuntu-latest'
-            && matrix.config.r == 'release' && inputs.image != '')
+        if: matrix.os != 'ubuntu-latest' || inputs.image == ''
 
       - uses: r-lib/actions/setup-r@v2
-        if: >-
-          !(matrix.config.os == 'ubuntu-latest'
-            && matrix.config.r == 'release' && inputs.image != '')
+        if: matrix.os != 'ubuntu-latest' || inputs.image == ''
         with:
-          r-version: ${{ matrix.config.r }}
-          http-user-agent: ${{ matrix.config.http-user-agent }}
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          upload-snapshots: true
+          build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
+
+  # The other versions of R, on Ubuntu runners
+  r:
+    if: inputs.r != '[]'
+    runs-on: ubuntu-latest
+
+    name: ubuntu-latest (${{ matrix.r }})
+
+    strategy:
+      fail-fast: false
+      matrix:
+        r: ${{ fromJSON(inputs.r) }}
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      # R devel: the user agent of release, to get binary packages from
+      # Posit Package Manager
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          http-user-agent: ${{ matrix.r == 'devel' && 'release' || '' }}
           use-public-rspm: true
 
       - uses: r-lib/actions/setup-r-dependencies@v2

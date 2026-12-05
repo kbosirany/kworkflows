@@ -6,3 +6,6 @@
 - `r-image`: image of the package, built from its Dockerfile and pushed to
   ghcr.io, as the component `r-image` of kci.inrae (#1). The other
   workflows take it with the input `image`.
+- `r-check`: inputs `os` (systems with R release) and `r` (other versions
+  of R on Ubuntu), as JSON arrays; the defaults give the 5 jobs of
+  r-lib/actions (#1).
