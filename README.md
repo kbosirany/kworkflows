@@ -10,6 +10,7 @@ GitLab CI/CD components of
 | `r-check.yaml`     | R CMD check, 5 systems    | none                      |
 | `r-coverage.yaml`  | covr, upload to Codecov   | `secrets: inherit`        |
 | `r-pkgdown.yaml`   | pkgdown site on gh-pages  | `contents: write`         |
+| `r-image.yaml`     | image of the package      | `packages: write`         |
 
 ## Usage
 
@@ -75,6 +76,45 @@ jobs:
     permissions:
       contents: write
 ```
+
+## A package with its image
+
+`r-image` builds the image of the `Dockerfile` of the package and pushes it
+to `ghcr.io/<owner>/<repo>:<branch>`, with the cache of its layers in
+`ghcr.io/<owner>/<repo>/cache`. Its output `image` goes to the input
+`image` of the other workflows: the job runs in the image (for `r-check`,
+only Ubuntu with R release).
+
+| Branch                                     | Image                     |
+|--------------------------------------------|---------------------------|
+| `main`, `dev`                              | built, tag `main`, `dev`  |
+| other, DESCRIPTION and Dockerfile as `dev` | the one of `dev`          |
+| other, DESCRIPTION or Dockerfile changed   | built, tag of the branch  |
+
+The image must hold R and pandoc, and Quarto for the reports. Declare
+`ARG REMOTES_SHA` before the step that installs the remotes of
+DESCRIPTION: the build argument changes with their commits.
+
+`.github/workflows/R-CMD-check.yaml`:
+
+```yaml
+jobs:
+  image:
+    uses: kbosirany/kworkflows/.github/workflows/r-image.yaml@v1.0.0
+    permissions:
+      contents: read
+      packages: write
+  check:
+    needs: image
+    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.0.0
+    with:
+      image: ${{ needs.image.outputs.image }}
+```
+
+Each workflow of the package that uses the image calls `r-image`: the
+first one builds it, the others find nothing to build in the cache. With
+the GitLab components of kci.inrae, the same Dockerfile can serve both
+forges.
 
 ## The site: `dev/build_site.R`
 

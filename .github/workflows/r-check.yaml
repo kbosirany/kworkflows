@@ -6,10 +6,20 @@
 #     check:
 #       uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@<tag>
 #
+# With `image` (see r-image), Ubuntu with R release runs in the image of the
+# package; the other systems and versions of R stay on the runners.
+#
 # No permissions at the workflow level: the caller sets them (a called
 # workflow cannot ask for more than its caller grants).
 on:
   workflow_call:
+    inputs:
+      image:
+        type: string
+        default: ""
+        description: >-
+          Image of the job (output of r-image). Empty: the runner, with R
+          set up by r-lib/actions.
 
 name: r-check
 
@@ -29,6 +39,16 @@ jobs:
           - {os: ubuntu-latest,  r: 'release'}
           - {os: ubuntu-latest,  r: 'oldrel-1'}
 
+    # The image only for Ubuntu with R release (an empty image runs the job
+    # on the runner). The credentials read ghcr.io
+    container:
+      image: >-
+        ${{ matrix.config.os == 'ubuntu-latest'
+            && matrix.config.r == 'release' && inputs.image || '' }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
@@ -36,9 +56,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # R and pandoc: in the image, else set up on the runner
       - uses: r-lib/actions/setup-pandoc@v2
+        if: >-
+          !(matrix.config.os == 'ubuntu-latest'
+            && matrix.config.r == 'release' && inputs.image != '')
 
       - uses: r-lib/actions/setup-r@v2
+        if: >-
+          !(matrix.config.os == 'ubuntu-latest'
+            && matrix.config.r == 'release' && inputs.image != '')
         with:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}

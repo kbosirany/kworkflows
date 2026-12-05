@@ -8,8 +8,17 @@
 #     coverage:
 #       uses: kbosirany/kworkflows/.github/workflows/r-coverage.yaml@<tag>
 #       secrets: inherit
+#
+# With `image` (see r-image), the job runs in the image of the package.
 on:
   workflow_call:
+    inputs:
+      image:
+        type: string
+        default: ""
+        description: >-
+          Image of the job (output of r-image). Empty: the runner, with R
+          set up by r-lib/actions.
     secrets:
       CODECOV_TOKEN:
         required: false
@@ -19,6 +28,13 @@ name: r-coverage
 jobs:
   test-coverage:
     runs-on: ubuntu-latest
+    # The image of the package when given, else the runner (an empty image
+    # runs the job on the runner). The credentials read ghcr.io
+    container:
+      image: ${{ inputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
 
@@ -26,6 +42,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - uses: r-lib/actions/setup-r@v2
+        if: inputs.image == ''
         with:
           use-public-rspm: true
 

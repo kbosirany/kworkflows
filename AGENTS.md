@@ -30,8 +30,10 @@ then tag `vX.Y.Z` on `main`. Labels: GitHub defaults.
   kpkg.r, for tags of its own, as kci.inrae on GitLab.
 - 2026-12-05 (#1): no workflow-level permissions in the called workflows;
   the caller grants them (kpkg.r commit 29d945a).
-- 2026-12-05 (#1): no Docker image of the CI for now (kbosirany/kpkg.r#9,
-  paused).
+- 2026-12-05 (#1): `r-image` as in kci.inrae: one image by branch
+  (`main`, `dev`, a branch whose DESCRIPTION or Dockerfile differs from
+  `dev`), cache in the registry. The workflow chooses the tag itself (on
+  GitLab, the workflow of the project): nothing to set in the package.
 - 2026-12-05 (#1): `r-pkgdown` runs the `dev/build_site.R` of the package,
   else `pkgdown::build_site()`; kpkg.r no longer provides a template of it.
   Contract with the script: `KPKG_DEST`, `PKGDOWN_DEV_MODE`.
