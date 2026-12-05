@@ -1,0 +1,43 @@
+# AGENTS.md
+
+Context of kworkflows that the code and git do not say. The README (usage,
+contract) and the header comment of each workflow are the source of truth
+for what they cover. Update this file in the same PR as the change: replace
+the outdated line, date it, cite the issue. History goes to NEWS.md.
+
+## Goal
+
+Replace the full workflows that each R package copies with
+`kpkg.r::use_kpkg_github()` by reusable workflows called at a tag
+(kbosirany/kpkg.r#10). GitHub equivalent of `kevin.orlando/kci.inrae`
+(GitLab, forge INRAE).
+
+Test of an addition: do several packages need it, and does it fit in a
+workflow? Else it belongs to the package.
+
+Quality attributes, in order (proposed on 2026-12-05, **to validate**): CI
+reliability, simplicity for the packages, stability of the contract,
+duration.
+
+## Workflow
+
+Issue, branch from `dev`, PR to `dev`; `dev` goes to `main` for a release,
+then tag `vX.Y.Z` on `main`. Labels: GitHub defaults.
+
+## Decisions in force
+
+- 2026-12-05 (#1, kbosirany/kpkg.r#10): a dedicated repository rather than
+  kpkg.r, for tags of its own, as kci.inrae on GitLab.
+- 2026-12-05 (#1): no workflow-level permissions in the called workflows;
+  the caller grants them (kpkg.r commit 29d945a).
+- 2026-12-05 (#1): no Docker image of the CI for now (kbosirany/kpkg.r#9,
+  paused).
+- 2026-12-05 (#1): `r-pkgdown` runs the `dev/build_site.R` of the package,
+  else `pkgdown::build_site()`; kpkg.r no longer provides a template of it.
+  Contract with the script: `KPKG_DEST`, `PKGDOWN_DEV_MODE`.
+
+## Related repositories
+
+- `kbosirany/kpkg.r`: writes the calling workflows (`use_kpkg_github()`).
+- `kevin.orlando/kci.inrae` (forge INRAE): same contract on GitLab.
+- `umr-g-eau/quarto.r` (forge INRAE): `build_site()` for the reports.
