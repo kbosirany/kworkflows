@@ -111,8 +111,9 @@ jobs:
       image: ${{ needs.image.outputs.image }}
 ```
 
-Each workflow of the package that uses the image calls `r-image`: the
-first one builds it, the others find nothing to build in the cache. With
+Each workflow of the package that uses the image calls `r-image`. They
+run at the same time and each one builds from the cache: when nothing
+changed, a build only reads it. With
 the GitLab components of kci.inrae, the same Dockerfile can serve both
 forges.
 
