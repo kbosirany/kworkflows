@@ -47,6 +47,9 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      # Set by setup-r on the runner, not in the image: without it,
+      # testthat::skip_on_cran() skips the tests (#13)
+      NOT_CRAN: "true"
 
     steps:
       - uses: actions/checkout@v5
