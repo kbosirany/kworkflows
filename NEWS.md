@@ -1,3 +1,10 @@
+# kworkflows (archived)
+
+- The workflows moved to kpkg.r 0.3.0, unchanged from kworkflows
+  1.3.0: `uses: kbosirany/kpkg.r/.github/workflows/<wf>.yaml@<tag>`
+  (kbosirany/kpkg.r#17). This repository is archived; its tags stay
+  (#23).
+
 # kworkflows 1.3.0
 
 - `r-check` tests R release only by default: the input `r` defaults to
