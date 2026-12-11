@@ -37,10 +37,12 @@ then tag `vX.Y.Z` on `main`. Labels: GitHub defaults.
 - 2026-12-05 (#1): `r-pkgdown` runs the `dev/build_site.R` of the package,
   else `pkgdown::build_site()`; kpkg.r no longer provides a template of it.
   Contract with the script: `KPKG_DEST`, `PKGDOWN_DEV_MODE`.
-- 2026-12-05 (#6): `r-check` no longer tests R devel by default (input
-  `r`: oldrel-1 only): its job installed the dependencies in more than
-  7 minutes (kbosirany/kggplot#21). Trade-off accepted: no early warning
-  of the next version of R; a package can still add it.
+- 2026-12-11 (#18, replaces #6 of 2026-12-05): `r-check` tests R release
+  only by default (input `r` empty). R devel was dropped first: its job
+  installed the dependencies in more than 7 minutes
+  (kbosirany/kggplot#21); then oldrel-1: the packages of kpkg.r are used
+  with a recent R. Trade-off accepted: no warning for the next or the
+  previous version of R; a package can still add them.
 - 2026-12-11 (#11, kbosirany/kquarto.r): the Dockerfile is the single
   source of the version of Quarto. The jobs on the runners install the one
   of its `ARG QUARTO_VERSION`; without it, no Quarto. Rejected: images for

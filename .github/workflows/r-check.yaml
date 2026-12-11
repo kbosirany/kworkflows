@@ -9,9 +9,9 @@
 # Two lists, two jobs:
 # - `os`: the systems, each with R release;
 # - `r`: the other versions of R, on Ubuntu.
-# The defaults give the jobs of the r-lib/actions examples but R devel,
-# whose dependencies are slow to install (#6): add it with
-# `r: '["devel", "oldrel-1"]'`. An empty list (`'[]'`) skips its job.
+# By default, R release only: `r` is empty (#6, #18). Add other versions
+# with `r: '["oldrel-1"]'` or `r: '["devel"]'`. An empty list (`'[]'`)
+# skips its job.
 #
 # With `image` (see r-image), Ubuntu with R release runs in the image of the
 # package, job `ubuntu-latest (image)`; the other jobs stay on the runners.
@@ -31,7 +31,7 @@ on:
         description: Systems tested with R release, as a JSON array.
       r:
         type: string
-        default: '["oldrel-1"]'
+        default: '[]'
         description: Other versions of R tested on Ubuntu, as a JSON array.
       image:
         type: string

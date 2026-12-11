@@ -7,7 +7,7 @@ GitLab CI/CD components of
 
 | Workflow           | Job                       | Secrets / permissions     |
 |--------------------|---------------------------|---------------------------|
-| `r-check.yaml`     | R CMD check, 5 jobs       | none                      |
+| `r-check.yaml`     | R CMD check, 3 jobs       | none                      |
 | `r-coverage.yaml`  | covr, upload to Codecov   | `secrets: inherit`        |
 | `r-pkgdown.yaml`   | pkgdown site on gh-pages  | `contents: write`         |
 | `r-image.yaml`     | image of the package      | `packages: write`         |
@@ -32,22 +32,21 @@ permissions: read-all
 
 jobs:
   check:
-    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.3.0
 ```
 
 `r-check` takes two lists, as JSON arrays: `os`, the systems tested with R
 release (default macOS, Windows, Ubuntu), and `r`, the other versions of R
-tested on Ubuntu (default oldrel-1; add R devel with
-`r: '["devel", "oldrel-1"]'`). An empty list skips its jobs. For example,
-Linux and Windows only:
+tested on Ubuntu (default none: R release only). An empty list skips its
+jobs. For example, Linux and Windows only, plus R oldrel-1:
 
 ```yaml
 jobs:
   check:
-    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.3.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
-      r: '[]'
+      r: '["oldrel-1"]'
 ```
 
 `.github/workflows/test-coverage.yaml`:
@@ -64,7 +63,7 @@ permissions: read-all
 
 jobs:
   coverage:
-    uses: kbosirany/kworkflows/.github/workflows/r-coverage.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-coverage.yaml@v1.3.0
     # The token of Codecov, CODECOV_TOKEN, see https://app.codecov.io
     secrets: inherit
 ```
@@ -86,7 +85,7 @@ permissions: read-all
 
 jobs:
   pkgdown:
-    uses: kbosirany/kworkflows/.github/workflows/r-pkgdown.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-pkgdown.yaml@v1.3.0
     # To push the site to the gh-pages branch
     permissions:
       contents: write
@@ -117,13 +116,13 @@ DESCRIPTION: the build argument changes with their commits.
 ```yaml
 jobs:
   image:
-    uses: kbosirany/kworkflows/.github/workflows/r-image.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-image.yaml@v1.3.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.3.0
     with:
       image: ${{ needs.image.outputs.image }}
 ```
