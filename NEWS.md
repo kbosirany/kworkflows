@@ -1,3 +1,13 @@
+# kworkflows 1.2.0
+
+- `r-check` and `r-coverage`: the jobs on the runners install the Quarto
+  CLI when the Dockerfile of the package declares
+  `ARG QUARTO_VERSION=<version>`, at this version; new input `dockerfile`
+  (#11).
+- `r-check` and `r-coverage` set `NOT_CRAN=true` in the image too: there,
+  `testthat::skip_on_cran()` skipped the tests, as setup-r, which sets it
+  on the runners, does not run (#13).
+
 # kworkflows 1.1.0
 
 - `r-check` no longer tests R devel by default: the input `r` defaults to

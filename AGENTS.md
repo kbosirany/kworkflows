@@ -41,6 +41,10 @@ then tag `vX.Y.Z` on `main`. Labels: GitHub defaults.
   `r`: oldrel-1 only): its job installed the dependencies in more than
   7 minutes (kbosirany/kggplot#21). Trade-off accepted: no early warning
   of the next version of R; a package can still add it.
+- 2026-12-11 (#11, kbosirany/kquarto.r): the Dockerfile is the single
+  source of the version of Quarto. The jobs on the runners install the one
+  of its `ARG QUARTO_VERSION`; without it, no Quarto. Rejected: images for
+  macOS and Windows (job containers need a Linux runner; no macOS image).
 
 ## Related repositories
 
