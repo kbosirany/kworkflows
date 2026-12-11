@@ -1,4 +1,4 @@
-# kworkflows (development version)
+# kworkflows 1.2.0
 
 - `r-check` and `r-coverage`: the jobs on the runners install the Quarto
   CLI when the Dockerfile of the package declares
