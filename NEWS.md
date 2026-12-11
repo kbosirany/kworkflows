@@ -1,3 +1,8 @@
+# kworkflows (development version)
+
+- `r-check` tests R release only by default: the input `r` defaults to
+  `'[]'`, no more R oldrel-1. Add it back with `r: '["oldrel-1"]'` (#18).
+
 # kworkflows 1.2.0
 
 - `r-check` and `r-coverage`: the jobs on the runners install the Quarto

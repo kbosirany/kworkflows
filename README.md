@@ -7,7 +7,7 @@ GitLab CI/CD components of
 
 | Workflow           | Job                       | Secrets / permissions     |
 |--------------------|---------------------------|---------------------------|
-| `r-check.yaml`     | R CMD check, 5 jobs       | none                      |
+| `r-check.yaml`     | R CMD check, 3 jobs       | none                      |
 | `r-coverage.yaml`  | covr, upload to Codecov   | `secrets: inherit`        |
 | `r-pkgdown.yaml`   | pkgdown site on gh-pages  | `contents: write`         |
 | `r-image.yaml`     | image of the package      | `packages: write`         |
@@ -37,9 +37,8 @@ jobs:
 
 `r-check` takes two lists, as JSON arrays: `os`, the systems tested with R
 release (default macOS, Windows, Ubuntu), and `r`, the other versions of R
-tested on Ubuntu (default oldrel-1; add R devel with
-`r: '["devel", "oldrel-1"]'`). An empty list skips its jobs. For example,
-Linux and Windows only:
+tested on Ubuntu (default none: R release only). An empty list skips its
+jobs. For example, Linux and Windows only, plus R oldrel-1:
 
 ```yaml
 jobs:
@@ -47,7 +46,7 @@ jobs:
     uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.2.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
-      r: '[]'
+      r: '["oldrel-1"]'
 ```
 
 `.github/workflows/test-coverage.yaml`:
