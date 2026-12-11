@@ -32,7 +32,7 @@ permissions: read-all
 
 jobs:
   check:
-    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.3.0
 ```
 
 `r-check` takes two lists, as JSON arrays: `os`, the systems tested with R
@@ -43,7 +43,7 @@ jobs. For example, Linux and Windows only, plus R oldrel-1:
 ```yaml
 jobs:
   check:
-    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.3.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
       r: '["oldrel-1"]'
@@ -63,7 +63,7 @@ permissions: read-all
 
 jobs:
   coverage:
-    uses: kbosirany/kworkflows/.github/workflows/r-coverage.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-coverage.yaml@v1.3.0
     # The token of Codecov, CODECOV_TOKEN, see https://app.codecov.io
     secrets: inherit
 ```
@@ -85,7 +85,7 @@ permissions: read-all
 
 jobs:
   pkgdown:
-    uses: kbosirany/kworkflows/.github/workflows/r-pkgdown.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-pkgdown.yaml@v1.3.0
     # To push the site to the gh-pages branch
     permissions:
       contents: write
@@ -116,13 +116,13 @@ DESCRIPTION: the build argument changes with their commits.
 ```yaml
 jobs:
   image:
-    uses: kbosirany/kworkflows/.github/workflows/r-image.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-image.yaml@v1.3.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.2.0
+    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.3.0
     with:
       image: ${{ needs.image.outputs.image }}
 ```

@@ -1,4 +1,4 @@
-# kworkflows (development version)
+# kworkflows 1.3.0
 
 - `r-check` tests R release only by default: the input `r` defaults to
   `'[]'`, no more R oldrel-1. Add it back with `r: '["oldrel-1"]'` (#18).
