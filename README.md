@@ -134,6 +134,21 @@ changed, a build only reads it. With
 the GitLab components of kci.inrae, the same Dockerfile can serve both
 forges.
 
+### Quarto on the other systems
+
+The jobs on the runners (macOS, Windows, the other versions of R, and
+`r-coverage` without image) have no Quarto by default. When the Dockerfile
+declares its version, they install the same one:
+
+```dockerfile
+ARG QUARTO_VERSION=1.11.9
+```
+
+The value must be a version number, read as is by
+`quarto-dev/quarto-actions/setup`. A Dockerfile elsewhere than at the root
+is given with the input `dockerfile` of `r-check` and `r-coverage`, as for
+`r-image`.
+
 ## The site: `dev/build_site.R`
 
 `r-pkgdown` runs `dev/build_site.R` when the package has it, else

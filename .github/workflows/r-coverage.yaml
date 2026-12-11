@@ -10,6 +10,9 @@
 #       secrets: inherit
 #
 # With `image` (see r-image), the job runs in the image of the package.
+# Without it, when the Dockerfile of the package (input `dockerfile`)
+# declares `ARG QUARTO_VERSION=<version>`, the job installs this version of
+# the Quarto CLI (#11).
 on:
   workflow_call:
     inputs:
@@ -19,6 +22,13 @@ on:
         description: >-
           Image of the job (output of r-image). Empty: the runner, with R
           set up by r-lib/actions.
+      dockerfile:
+        type: string
+        default: Dockerfile
+        description: >-
+          Path of the Dockerfile, from the root of the package. Its
+          `ARG QUARTO_VERSION=<version>` sets the Quarto CLI of the job on
+          the runner; without it, none is installed.
     secrets:
       CODECOV_TOKEN:
         required: false
@@ -37,6 +47,9 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      # Set by setup-r on the runner, not in the image: without it,
+      # testthat::skip_on_cran() skips the tests (#13)
+      NOT_CRAN: "true"
 
     steps:
       - uses: actions/checkout@v5
@@ -45,6 +58,26 @@ jobs:
         if: inputs.image == ''
         with:
           use-public-rspm: true
+
+      # Quarto CLI at the version of the Dockerfile, on the runner only: the
+      # image has its own. `|| true`: without Dockerfile, no Quarto
+      - name: Quarto version of the Dockerfile
+        id: quarto
+        if: inputs.image == ''
+        env:
+          DOCKERFILE: ${{ inputs.dockerfile }}
+        run: |
+          version=$(
+            sed -n 's/^ARG QUARTO_VERSION=\([^[:space:]]*\).*/\1/p' \
+              "$DOCKERFILE" 2> /dev/null | head -n 1 || true
+          )
+          echo "Quarto: ${version:-none}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        if: steps.quarto.outputs.version != ''
+        with:
+          version: ${{ steps.quarto.outputs.version }}
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
