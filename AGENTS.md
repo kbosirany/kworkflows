@@ -26,8 +26,10 @@ then tag `vX.Y.Z` on `main`. Labels: GitHub defaults.
 
 ## Decisions in force
 
-- 2026-12-05 (#1, kbosirany/kpkg.r#10): a dedicated repository rather than
-  kpkg.r, for tags of its own, as kci.inrae on GitLab.
+- 2026-12-11 (#23, kbosirany/kpkg.r#17, replaces #1 of 2026-12-05):
+  too many repositories. The workflows moved to kpkg.r, called at its
+  tag; kworkflows is archived. The decisions below now apply to the
+  workflows of kpkg.r.
 - 2026-12-05 (#1): no workflow-level permissions in the called workflows;
   the caller grants them (kpkg.r commit 29d945a).
 - 2026-12-05 (#1): `r-image` as in kci.inrae: one image by branch
