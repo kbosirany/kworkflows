@@ -16,6 +16,10 @@
 # With `image` (see r-image), Ubuntu with R release runs in the image of the
 # package, job `ubuntu-latest (image)`; the other jobs stay on the runners.
 #
+# Quarto: when the Dockerfile of the package (input `dockerfile`) declares
+# `ARG QUARTO_VERSION=<version>`, the jobs on the runners install this
+# version of the Quarto CLI; the job in the image uses its own (#11).
+#
 # No permissions at the workflow level: the caller sets them (a called
 # workflow cannot ask for more than its caller grants).
 on:
@@ -35,6 +39,13 @@ on:
         description: >-
           Image of the Ubuntu job with R release (output of r-image). Empty:
           the runner, with R set up by r-lib/actions.
+      dockerfile:
+        type: string
+        default: Dockerfile
+        description: >-
+          Path of the Dockerfile, from the root of the package. Its
+          `ARG QUARTO_VERSION=<version>` sets the Quarto CLI of the jobs on
+          the runners; without it, none is installed.
 
 name: r-check
 
@@ -78,6 +89,27 @@ jobs:
         with:
           use-public-rspm: true
 
+      # Quarto CLI at the version of the Dockerfile, on the runners only:
+      # the image has its own. `|| true`: without Dockerfile, no Quarto
+      - name: Quarto version of the Dockerfile
+        id: quarto
+        if: matrix.os != 'ubuntu-latest' || inputs.image == ''
+        shell: bash
+        env:
+          DOCKERFILE: ${{ inputs.dockerfile }}
+        run: |
+          version=$(
+            sed -n 's/^ARG QUARTO_VERSION=\([^[:space:]]*\).*/\1/p' \
+              "$DOCKERFILE" 2> /dev/null | head -n 1 || true
+          )
+          echo "Quarto: ${version:-none}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        if: steps.quarto.outputs.version != ''
+        with:
+          version: ${{ steps.quarto.outputs.version }}
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
@@ -116,6 +148,24 @@ jobs:
           r-version: ${{ matrix.r }}
           http-user-agent: ${{ matrix.r == 'devel' && 'release' || '' }}
           use-public-rspm: true
+
+      # Quarto CLI at the version of the Dockerfile, as in the job `os`
+      - name: Quarto version of the Dockerfile
+        id: quarto
+        env:
+          DOCKERFILE: ${{ inputs.dockerfile }}
+        run: |
+          version=$(
+            sed -n 's/^ARG QUARTO_VERSION=\([^[:space:]]*\).*/\1/p' \
+              "$DOCKERFILE" 2> /dev/null | head -n 1 || true
+          )
+          echo "Quarto: ${version:-none}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        if: steps.quarto.outputs.version != ''
+        with:
+          version: ${{ steps.quarto.outputs.version }}
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:

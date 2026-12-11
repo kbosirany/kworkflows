@@ -1,3 +1,10 @@
+# kworkflows (development version)
+
+- `r-check` and `r-coverage`: the jobs on the runners install the Quarto
+  CLI when the Dockerfile of the package declares
+  `ARG QUARTO_VERSION=<version>`, at this version; new input `dockerfile`
+  (#11).
+
 # kworkflows 1.1.0
 
 - `r-check` no longer tests R devel by default: the input `r` defaults to
